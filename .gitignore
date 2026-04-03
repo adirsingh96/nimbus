@@ -1,0 +1,66 @@
+# ── Dependencies ──────────────────────────────────────────────────────────────
+node_modules/
+
+# ── Build output ──────────────────────────────────────────────────────────────
+dist/
+out/
+build/
+*.dmg
+*.AppImage
+*.exe
+*.snap
+*.deb
+*.rpm
+
+# ── Electron Forge / Builder cache ────────────────────────────────────────────
+.webpack/
+.vite/
+
+# ── Secrets & config ──────────────────────────────────────────────────────────
+# NEVER commit API keys
+~/.nimbus/
+.env
+.env.local
+.env.*.local
+config.json
+
+# ── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+
+# ── Windows ───────────────────────────────────────────────────────────────────
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# ── Editor ────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.orig
+
+# ── Testing / Coverage ────────────────────────────────────────────────────────
+coverage/
+.nyc_output/
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+*.tgz
+*.zip
+*.tar.gz

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nimbus</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ── Header / Title Bar ─────────────────────────────────────────────── -->
+    <div id="header">
+      <div class="branding">
+        <span class="branding-star">✦</span>
+        <div>
+          <div class="branding-name">Nimbus</div>
+          <div class="branding-tagline">AI Overlay Assistant</div>
+        </div>
+      </div>
+      <div class="window-controls">
+        <button class="ctrl-btn" id="settings-btn" title="Settings">⚙</button>
+        <button class="ctrl-btn" id="move-btn" title="Move to this screen">⊹</button>
+        <button class="ctrl-btn" id="minimize-btn" title="Minimize">−</button>
+        <button class="ctrl-btn close" id="close-btn" title="Hide">✕</button>
+      </div>
+    </div>
+
+    <!-- ── Hotkey Hints ───────────────────────────────────────────────────── -->
+    <div id="hotkey-bar">
+      <div class="hotkey-hint">
+        <kbd id="capture-kbd">⌘⇧G</kbd>
+        <span>Capture</span>
+      </div>
+      <div class="hotkey-divider"></div>
+      <div class="hotkey-hint">
+        <kbd id="toggle-kbd">⌘⇧N</kbd>
+        <span>Show/Hide</span>
+      </div>
+      <div class="hotkey-divider"></div>
+      <div class="hotkey-hint">
+        <kbd id="move-kbd">⌘⇧M</kbd>
+        <span>Move screen</span>
+      </div>
+    </div>
+
+    <!-- ── Quick Note ─────────────────────────────────────────────────────── -->
+    <div id="note-section">
+      <input
+        type="text"
+        id="note-input"
+        placeholder="Optional note or question…"
+        maxlength="200"
+      />
+      <button id="capture-btn">✦ Analyze</button>
+    </div>
+
+    <!-- ── Response / Empty / Loading States ─────────────────────────────── -->
+    <div id="response-area">
+
+      <!-- Empty state (shown by default) -->
+      <div id="empty-state">
+        <div class="empty-icon">🧙‍♂️</div>
+        <div class="empty-title">Awaiting Your Command</div>
+        <div class="empty-subtitle">
+          Press <strong id="empty-capture-kbd" style="color:var(--gold)">⌘⇧G</strong> to capture your screen
+          and let Nimbus illuminate what lies before you.
+        </div>
+      </div>
+
+      <!-- Loading state -->
+      <div id="loading-state">
+        <div class="wand-container">
+          <span class="wand-icon">🪄</span>
+          <div class="spell-particles">
+            <div class="spell-particle"></div>
+            <div class="spell-particle"></div>
+            <div class="spell-particle"></div>
+          </div>
+        </div>
+        <div class="loading-text">Casting Revelio…</div>
+        <div class="loading-sub">Consulting the ancient tomes</div>
+      </div>
+
+      <!-- Responses are injected here by app.js -->
+      <div id="responses-container"></div>
+
+    </div>
+
+    <!-- ── Footer ─────────────────────────────────────────────────────────── -->
+    <div id="footer">
+      <span class="footer-status" id="status-text">Ready</span>
+      <div class="footer-actions">
+        <button class="footer-btn" id="clear-btn">Clear</button>
+        <button class="footer-btn" id="settings-footer-btn">Settings</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

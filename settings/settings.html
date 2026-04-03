@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nimbus — Settings</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:       #d4a017;
+      --gold-light: #f0c040;
+      --gold-dim:   #a07810;
+      --amber:      #e8962a;
+      --bg:         #0e0b1a;
+      --bg-card:    #16102a;
+      --border:     rgba(212, 160, 23, 0.3);
+      --text:       #e8d8b0;
+      --text-dim:   #9a8a6a;
+      --text-muted: #5a4a3a;
+      --error:      #ff7777;
+      --success:    #77cc77;
+      --recording:  rgba(212, 160, 23, 0.15);
+    }
+
+    body {
+      font-family: 'Crimson Text', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ──────────────────────────────────────────────────────── */
+    .header {
+      background: rgba(20, 15, 35, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .header-star  { font-size: 18px; color: var(--gold); }
+    .header-title { font-family: 'Cinzel', serif; font-size: 16px; font-weight: 700; color: var(--gold); letter-spacing: 0.1em; }
+    .header-sub   { font-size: 11px; color: var(--text-muted); font-style: italic; margin-top: 1px; }
+
+    /* ── Scrollable content ──────────────────────────────────────────── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .content::-webkit-scrollbar { width: 5px; }
+    .content::-webkit-scrollbar-track { background: transparent; }
+    .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Card ────────────────────────────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    /* ── Provider tabs ───────────────────────────────────────────────── */
+    .provider-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+
+    .provider-tab {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 11px 10px;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s;
+      background: rgba(255,255,255,0.02);
+    }
+    .provider-tab:hover          { border-color: var(--gold-dim); background: rgba(212,160,23,0.05); }
+    .provider-tab.active         { border-color: var(--gold); background: rgba(212,160,23,0.1);
+                                   box-shadow: 0 0 0 1px rgba(212,160,23,0.2); }
+    .provider-tab .check         { position: absolute; top: 7px; right: 8px; width: 15px; height: 15px;
+                                   border-radius: 50%; border: 1.5px solid var(--border);
+                                   display: flex; align-items: center; justify-content: center;
+                                   font-size: 8px; color: transparent; transition: all 0.18s; }
+    .provider-tab.active .check  { background: var(--gold); border-color: var(--gold); color: #1a1008; }
+    .provider-tab .tab-icon      { font-size: 20px; }
+    .provider-tab .tab-name      { font-family: 'Cinzel', serif; font-size: 11px; color: var(--text-dim); }
+    .provider-tab.active .tab-name { color: var(--gold); }
+    .provider-tab .tab-model     { font-size: 10px; color: var(--text-muted); font-style: italic; }
+
+    /* ── Key fields ──────────────────────────────────────────────────── */
+    .key-section { display: flex; flex-direction: column; gap: 10px; }
+    .key-row     { display: none; flex-direction: column; gap: 5px; }
+    .key-row.visible { display: flex; }
+
+    label { font-size: 12px; color: var(--text-dim); }
+
+    .input-row { display: flex; gap: 8px; align-items: center; }
+
+    input[type="password"], input[type="text"] {
+      flex: 1;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      font-family: 'Crimson Text', serif;
+      font-size: 13px;
+      padding: 7px 11px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--gold-dim); background: rgba(212,160,23,0.05); }
+    input::placeholder { color: var(--text-muted); }
+
+    .toggle-btn, .record-btn, .reset-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text-dim);
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 11px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .toggle-btn:hover, .reset-btn:hover { border-color: var(--gold-dim); color: var(--gold); }
+
+    .key-hint { font-size: 11px; color: var(--text-muted); font-style: italic; }
+    .key-hint a { color: var(--gold-dim); text-decoration: none; }
+    .key-hint a:hover { color: var(--gold-light); }
+
+    .both-keys-note {
+      font-size: 11px; color: var(--text-muted); font-style: italic;
+      padding: 7px 10px;
+      background: rgba(212,160,23,0.05);
+      border: 1px solid rgba(212,160,23,0.12);
+      border-radius: 6px;
+    }
+
+    /* ── Hotkey recorder ─────────────────────────────────────────────── */
+    .hotkey-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 2px; }
+    .hotkey-row label { font-size: 12px; color: var(--text-dim); }
+
+    .hotkey-input-row { display: flex; gap: 8px; align-items: center; }
+
+    .hotkey-display {
+      flex: 1;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      font-family: 'SF Mono', 'Courier New', monospace;
+      font-size: 12px;
+      padding: 7px 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hotkey-display.recording {
+      border-color: var(--gold);
+      background: var(--recording);
+      animation: pulse-border 1s ease-in-out infinite;
+    }
+
+    .hotkey-display .hk-label { color: var(--gold-light); }
+    .hotkey-display .hk-prompt { color: var(--text-muted); font-style: italic; font-family: 'Crimson Text', serif; font-size: 12px; }
+
+    .hotkey-display.recording .hk-prompt { color: var(--gold-dim); }
+
+    .hotkey-conflict { font-size: 11px; color: var(--error); margin-top: 2px; display: none; }
+    .hotkey-conflict.visible { display: block; }
+
+    @keyframes pulse-border {
+      0%,100% { box-shadow: 0 0 0 0 rgba(212,160,23,0); }
+      50%      { box-shadow: 0 0 0 3px rgba(212,160,23,0.2); }
+    }
+
+    /* ── Status ──────────────────────────────────────────────────────── */
+    #status-msg { font-size: 12px; min-height: 16px; transition: color 0.2s; }
+    #status-msg.success { color: var(--success); }
+    #status-msg.error   { color: var(--error); }
+
+    /* ── Footer ──────────────────────────────────────────────────────── */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 22px;
+      border-top: 1px solid var(--border);
+      background: rgba(20,15,35,0.6);
+      flex-shrink: 0;
+    }
+    .footer-left { font-size: 11px; color: var(--text-muted); font-style: italic; }
+    .footer-right { display: flex; gap: 10px; }
+
+    .btn {
+      font-family: 'Cinzel', serif; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.05em; padding: 8px 18px; border-radius: 7px; cursor: pointer; transition: all 0.15s;
+    }
+    .btn-secondary { background: none; border: 1px solid var(--border); color: var(--text-dim); }
+    .btn-secondary:hover { border-color: var(--gold-dim); color: var(--gold); }
+    .btn-primary { background: linear-gradient(135deg, var(--gold-dim), var(--amber)); border: none; color: #1a1008; }
+    .btn-primary:hover  { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:active { transform: none; opacity: 0.8; }
+
+    hr.divider { border: none; border-top: 1px solid rgba(212,160,23,0.1); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span class="header-star">✦</span>
+    <div>
+      <div class="header-title">Nimbus Settings</div>
+      <div class="header-sub">Configure your magical AI companion</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── AI Provider ────────────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-title">🤖 AI Provider</div>
+
+      <div class="provider-tabs">
+        <div class="provider-tab active" data-provider="anthropic" id="tab-anthropic">
+          <span class="check">✓</span>
+          <span class="tab-icon">🔮</span>
+          <span class="tab-name">Anthropic</span>
+          <span class="tab-model">claude-sonnet-4-6</span>
+        </div>
+        <div class="provider-tab" data-provider="openai" id="tab-openai">
+          <span class="check">✓</span>
+          <span class="tab-icon">⚡</span>
+          <span class="tab-name">OpenAI</span>
+          <span class="tab-model">gpt-4o</span>
+        </div>
+      </div>
+
+      <div class="key-section">
+        <!-- Anthropic key -->
+        <div class="key-row visible" id="key-row-anthropic">
+          <label>Anthropic API Key</label>
+          <div class="input-row">
+            <input type="password" id="anthropic-key" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" />
+            <button class="toggle-btn" data-for="anthropic-key">Show</button>
+          </div>
+          <div class="key-hint">Get yours at <a href="#" data-url="https://console.anthropic.com">console.anthropic.com</a></div>
+        </div>
+
+        <!-- OpenAI key -->
+        <div class="key-row" id="key-row-openai">
+          <label>OpenAI API Key</label>
+          <div class="input-row">
+            <input type="password" id="openai-key" placeholder="sk-…" autocomplete="off" spellcheck="false" />
+            <button class="toggle-btn" data-for="openai-key">Show</button>
+          </div>
+          <div class="key-hint">Get yours at <a href="#" data-url="https://platform.openai.com/api-keys">platform.openai.com</a></div>
+        </div>
+
+        <div class="both-keys-note">
+          💡 Both keys are saved — switch providers any time without re-entering them.
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Hotkeys ────────────────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-title">⌨ Hotkeys</div>
+
+      <!-- Capture hotkey -->
+      <div class="hotkey-row">
+        <label>Capture &amp; Analyze</label>
+        <div class="hotkey-input-row">
+          <div class="hotkey-display" id="hk-capture-display" data-key="capture" tabindex="0">
+            <span class="hk-label" id="hk-capture-label"></span>
+            <span class="hk-prompt">Click to change…</span>
+          </div>
+          <button class="reset-btn" data-reset="capture" title="Reset to default">↺</button>
+        </div>
+        <div class="hotkey-conflict" id="hk-capture-conflict">⚠ Shortcut already in use — try another.</div>
+      </div>
+
+      <br>
+
+      <!-- Toggle hotkey -->
+      <div class="hotkey-row">
+        <label>Show / Hide Overlay</label>
+        <div class="hotkey-input-row">
+          <div class="hotkey-display" id="hk-toggle-display" data-key="toggle" tabindex="0">
+            <span class="hk-label" id="hk-toggle-label"></span>
+            <span class="hk-prompt">Click to change…</span>
+          </div>
+          <button class="reset-btn" data-reset="toggle" title="Reset to default">↺</button>
+        </div>
+        <div class="hotkey-conflict" id="hk-toggle-conflict">⚠ Shortcut already in use — try another.</div>
+      </div>
+
+      <br>
+
+      <!-- Move hotkey -->
+      <div class="hotkey-row">
+        <label>Move to This Screen</label>
+        <div class="hotkey-input-row">
+          <div class="hotkey-display" id="hk-move-display" data-key="move" tabindex="0">
+            <span class="hk-label" id="hk-move-label"></span>
+            <span class="hk-prompt">Click to change…</span>
+          </div>
+          <button class="reset-btn" data-reset="move" title="Reset to default">↺</button>
+        </div>
+        <div class="hotkey-conflict" id="hk-move-conflict">⚠ Shortcut already in use — try another.</div>
+      </div>
+
+      <br>
+      <div style="font-size:11px;color:var(--text-muted);font-style:italic;">
+        Click a field, then press your desired key combo (must include ⌘/Ctrl + at least one other key).
+        Press Escape to cancel.
+      </div>
+    </div>
+
+    <div id="status-msg"></div>
+
+  </div>
+
+  <div class="footer">
+    <div class="footer-left">Config: ~/.nimbus/config.json</div>
+    <div class="footer-right">
+      <button class="btn btn-secondary" id="cancel-btn">Cancel</button>
+      <button class="btn btn-primary"   id="save-btn">✦ Save</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    // ── Platform ────────────────────────────────────────────────────────
+    const isMac = navigator.platform.toUpperCase().includes('MAC');
+
+    /** Convert Electron accelerator → display string */
+    function fmt(accel) {
+      if (!accel) return '';
+      return accel
+        .replace('CommandOrControl', isMac ? '⌘' : 'Ctrl')
+        .replace('Command',          isMac ? '⌘' : 'Ctrl')
+        .replace('Control',          isMac ? '⌃' : 'Ctrl')
+        .replace('Shift',            isMac ? '⇧' : 'Shift+')
+        .replace('Alt',              isMac ? '⌥' : 'Alt+')
+        .replace(/\+([^+]+)$/, isMac ? '$1' : '+$1');
+    }
+
+    // ── State ───────────────────────────────────────────────────────────
+    let selectedProvider = 'anthropic';
+    let pendingHotkeys   = { capture: '', toggle: '', move: '' };  // Electron-format strings
+    let defaultHotkeys   = {
+      capture: 'CommandOrControl+Shift+G',
+      toggle:  'CommandOrControl+Shift+N',
+      move:    'CommandOrControl+Shift+M',
+    };
+    let activeRecorder = null; // 'capture' | 'toggle' | 'move' | null
+
+    // ── Load config ─────────────────────────────────────────────────────
+    Promise.all([
+      window.nimbus.getConfig(),
+      window.nimbus.getHotkeys(),
+    ]).then(([config, hotkeys]) => {
+      if (config.apiKey)    document.getElementById('anthropic-key').value = config.apiKey;
+      if (config.openaiKey) document.getElementById('openai-key').value    = config.openaiKey;
+      if (config.provider)  selectProvider(config.provider);
+
+      defaultHotkeys = {
+        capture: hotkeys.captureDefault,
+        toggle:  hotkeys.toggleDefault,
+        move:    hotkeys.moveDefault,
+      };
+      pendingHotkeys = {
+        capture: hotkeys.capture,
+        toggle:  hotkeys.toggle,
+        move:    hotkeys.move,
+      };
+      renderHotkeyDisplay('capture');
+      renderHotkeyDisplay('toggle');
+      renderHotkeyDisplay('move');
+    });
+
+    // ── Provider tab switching ───────────────────────────────────────────
+    function selectProvider(provider) {
+      selectedProvider = provider;
+      document.querySelectorAll('.provider-tab').forEach((t) =>
+        t.classList.toggle('active', t.dataset.provider === provider)
+      );
+      document.getElementById('key-row-anthropic').classList.toggle('visible', provider === 'anthropic');
+      document.getElementById('key-row-openai').classList.toggle('visible',    provider === 'openai');
+    }
+
+    document.querySelectorAll('.provider-tab').forEach((tab) => {
+      tab.addEventListener('click', () => selectProvider(tab.dataset.provider));
+    });
+
+    // ── Show/hide key ────────────────────────────────────────────────────
+    document.querySelectorAll('.toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.for);
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        btn.textContent = inp.type === 'password' ? 'Show' : 'Hide';
+      });
+    });
+
+    // ── Hotkey recorder ──────────────────────────────────────────────────
+    function renderHotkeyDisplay(key) {
+      const label   = document.getElementById(`hk-${key}-label`);
+      const display = document.getElementById(`hk-${key}-display`);
+      const accel   = pendingHotkeys[key];
+
+      label.textContent = accel ? fmt(accel) : '';
+      display.querySelector('.hk-prompt').textContent =
+        activeRecorder === key ? 'Press keys now… (Esc to cancel)' : 'Click to change…';
+
+      if (activeRecorder === key) {
+        display.classList.add('recording');
+      } else {
+        display.classList.remove('recording');
+      }
+    }
+
+    function startRecording(key) {
+      activeRecorder = key;
+      renderHotkeyDisplay('capture');
+      renderHotkeyDisplay('toggle');
+    }
+
+    function stopRecording() {
+      activeRecorder = null;
+      renderHotkeyDisplay('capture');
+      renderHotkeyDisplay('toggle');
+    }
+
+    document.querySelectorAll('.hotkey-display').forEach((display) => {
+      display.addEventListener('click', () => {
+        const key = display.dataset.key;
+        if (activeRecorder === key) {
+          stopRecording();
+        } else {
+          startRecording(key);
+        }
+      });
+    });
+
+    document.querySelectorAll('.reset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.reset;
+        pendingHotkeys[key] = defaultHotkeys[key];
+        document.getElementById(`hk-${key}-conflict`).classList.remove('visible');
+        renderHotkeyDisplay(key);
+        stopRecording();
+      });
+    });
+
+    // Global keydown to record shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (!activeRecorder) return;
+
+      // Escape cancels recording
+      if (e.key === 'Escape') { stopRecording(); return; }
+
+      // Ignore modifier-only presses
+      if (['Control', 'Meta', 'Shift', 'Alt'].includes(e.key)) return;
+
+      e.preventDefault();
+
+      const parts = [];
+      if (e.ctrlKey || e.metaKey) parts.push('CommandOrControl');
+      if (e.shiftKey) parts.push('Shift');
+      if (e.altKey)   parts.push('Alt');
+
+      // Must have a modifier
+      if (parts.length === 0) return;
+
+      // Normalize key name to Electron format
+      let k = e.key;
+      if (k === ' ')    k = 'Space';
+      else if (k.length === 1) k = k.toUpperCase();
+
+      parts.push(k);
+      const accel = parts.join('+');
+
+      pendingHotkeys[activeRecorder] = accel;
+      document.getElementById(`hk-${activeRecorder}-conflict`).classList.remove('visible');
+      renderHotkeyDisplay(activeRecorder);
+      stopRecording();
+    });
+
+    // ── Save ────────────────────────────────────────────────────────────
+    const statusMsg = document.getElementById('status-msg');
+
+    function showStatus(msg, type) {
+      statusMsg.textContent = msg;
+      statusMsg.className   = type;
+    }
+
+    document.getElementById('save-btn').addEventListener('click', async () => {
+      const anthropicKey = document.getElementById('anthropic-key').value.trim();
+      const openaiKey    = document.getElementById('openai-key').value.trim();
+
+      // Validate active provider has a key
+      if (selectedProvider === 'anthropic' && !anthropicKey) {
+        showStatus('⚠ Please enter your Anthropic API key.', 'error'); return;
+      }
+      if (selectedProvider === 'openai' && !openaiKey) {
+        showStatus('⚠ Please enter your OpenAI API key.', 'error'); return;
+      }
+      if (selectedProvider === 'anthropic' && anthropicKey && !anthropicKey.startsWith('sk-')) {
+        showStatus('⚠ Anthropic keys should start with "sk-".', 'error'); return;
+      }
+      if (selectedProvider === 'openai' && openaiKey && !openaiKey.startsWith('sk-')) {
+        showStatus('⚠ OpenAI keys should start with "sk-".', 'error'); return;
+      }
+
+      // Build config object — only include defined values
+      const config = {
+        provider:       selectedProvider,
+        apiKey:         anthropicKey || undefined,
+        openaiKey:      openaiKey    || undefined,
+        hotkeyCapture:  pendingHotkeys.capture || undefined,
+        hotkeyToggle:   pendingHotkeys.toggle  || undefined,
+        hotkeyMove:     pendingHotkeys.move    || undefined,
+      };
+
+      const result = await window.nimbus.saveConfig(config);
+
+      if (!result.success) {
+        showStatus(`⚠ ${result.error || 'Failed to save settings.'}`, 'error');
+        return;
+      }
+
+      // Check if any hotkeys failed to register
+      const { hotkeys } = result;
+      if (hotkeys && (!hotkeys.captureOk || !hotkeys.toggleOk || !hotkeys.moveOk)) {
+        const failed = [
+          !hotkeys.captureOk && 'Capture shortcut',
+          !hotkeys.toggleOk  && 'Toggle shortcut',
+          !hotkeys.moveOk    && 'Move shortcut',
+        ].filter(Boolean).join(', ');
+
+        if (!hotkeys.captureOk) document.getElementById('hk-capture-conflict').classList.add('visible');
+        if (!hotkeys.toggleOk)  document.getElementById('hk-toggle-conflict').classList.add('visible');
+        if (!hotkeys.moveOk)    document.getElementById('hk-move-conflict').classList.add('visible');
+
+        showStatus(`⚠ ${failed} couldn't be registered — already in use. Try a different combo.`, 'error');
+        return;
+      }
+
+      showStatus('✓ Settings saved!', 'success');
+      setTimeout(() => window.nimbus.closeSettings(), 1000);
+    });
+
+    document.getElementById('cancel-btn').addEventListener('click', () => window.nimbus.closeSettings());
+
+    // Prevent navigation on links
+    document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  })();
+  </script>
+</body>
+</html>

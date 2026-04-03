@@ -1,0 +1,24 @@
+{
+  "name": "nimbus",
+  "version": "1.0.0",
+  "description": "Nimbus — Harry Potter-themed AI overlay assistant powered by Claude",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": [
+    "electron",
+    "ai",
+    "overlay",
+    "claude",
+    "anthropic"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.37.0",
+    "electron": "^33.0.0",
+    "openai": "^6.33.0"
+  }
+}
